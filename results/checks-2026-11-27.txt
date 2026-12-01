@@ -1,0 +1,203 @@
+Verificaciones del MVP local – 2026-11-27T02:17Z – Node v22.23.5 (entorno de trabajo de Claude, Linux)
+
+
+> plataforma-vehicular-mvp-demo@0.1.0 check
+> npm run lint && npm run typecheck && npm test && npm run test:poc && npm run scan:secrets && npm run build
+
+
+> plataforma-vehicular-mvp-demo@0.1.0 lint
+> eslint .
+
+
+> plataforma-vehicular-mvp-demo@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> plataforma-vehicular-mvp-demo@0.1.0 test
+> node --test "tests/*.test.ts"
+
+TAP version 13
+# Subtest: FUN-01 configuración: valores por defecto y rechazo de valores inválidos
+ok 1 - FUN-01 configuración: valores por defecto y rechazo de valores inválidos
+# Subtest: FUN-02 logger: JSON por línea, placa enmascarada, claves sensibles redactadas
+ok 2 - FUN-02 logger: JSON por línea, placa enmascarada, claves sensibles redactadas
+# Subtest: FUN-03 logger: respeta el nivel
+ok 3 - FUN-03 logger: respeta el nivel
+# Subtest: FUN-04 cabeceras de seguridad: CSP estricta en producción
+ok 4 - FUN-04 cabeceras de seguridad: CSP estricta en producción
+# Subtest: FUN-05 escaneo de secretos: detecta llaves y no marca referencias a variables de entorno
+ok 5 - FUN-05 escaneo de secretos: detecta llaves y no marca referencias a variables de entorno
+# Subtest: FUN-06 escaneo de secretos: recorre carpetas, marca .env y omite node_modules
+ok 6 - FUN-06 escaneo de secretos: recorre carpetas, marca .env y omite node_modules
+# Subtest: INV-01 a INV-05 con 3.000 vehículos aleatorios
+ok 7 - INV-01 a INV-05 con 3.000 vehículos aleatorios
+# Subtest: MVP-01 placa de ejemplo llega al informe con datos simulados
+ok 8 - MVP-01 placa de ejemplo llega al informe con datos simulados
+# Subtest: MVP-02 cada alerta trae una acción concreta; SIM003 alerta prenda y pérdida total
+ok 9 - MVP-02 cada alerta trae una acción concreta; SIM003 alerta prenda y pérdida total
+# Subtest: MVP-03 placa inexistente devuelve not_found, no un error
+ok 10 - MVP-03 placa inexistente devuelve not_found, no un error
+# Subtest: MVP-04 respuesta incompleta nunca se presenta como historial limpio
+ok 11 - MVP-04 respuesta incompleta nunca se presenta como historial limpio
+# Subtest: MVP-05 distingue "no disponible" de "sin registros"
+ok 12 - MVP-05 distingue "no disponible" de "sin registros"
+# Subtest: MVP-06 error del proveedor se reintenta y termina en error recuperable
+ok 13 - MVP-06 error del proveedor se reintenta y termina en error recuperable
+# Subtest: MVP-07 validación: formato inválido, placas reales y la placa de referencia no se consultan
+ok 14 - MVP-07 validación: formato inválido, placas reales y la placa de referencia no se consultan
+# Subtest: MVP-08 el informe no incluye identificadores de propietarios aunque el proveedor los envíe
+ok 15 - MVP-08 el informe no incluye identificadores de propietarios aunque el proveedor los envíe
+# Subtest: MVP-09 solo el proveedor simulado está habilitado
+ok 16 - MVP-09 solo el proveedor simulado está habilitado
+# Subtest: ESC-00 el catálogo no repite placas y todas tienen formato válido
+ok 17 - ESC-00 el catálogo no repite placas y todas tienen formato válido
+# Subtest: ESC SIM001 Consulta exitosa
+ok 18 - ESC SIM001 Consulta exitosa
+# Subtest: ESC SIM003 Exitosa con hallazgos
+ok 19 - ESC SIM003 Exitosa con hallazgos
+# Subtest: ESC SIM207 Respuesta incompleta
+ok 20 - ESC SIM207 Respuesta incompleta
+# Subtest: ESC SIM404 Placa inexistente
+ok 21 - ESC SIM404 Placa inexistente
+# Subtest: ESC SIM503 Proveedor caído
+ok 22 - ESC SIM503 Proveedor caído
+# Subtest: ESC SIM301 Reporte de hurto
+ok 23 - ESC SIM301 Reporte de hurto
+# Subtest: ESC SIM409 Matrícula cancelada y datos contradictorios
+ok 24 - ESC SIM409 Matrícula cancelada y datos contradictorios
+# Subtest: ESC SIM302 Regrabado y embargo
+ok 25 - ESC SIM302 Regrabado y embargo
+# Subtest: ESC SIM304 Sin SOAT y revisión vencida
+ok 26 - ESC SIM304 Sin SOAT y revisión vencida
+# Subtest: ESC SIM303 Revisión por vencer y siniestro menor
+ok 27 - ESC SIM303 Revisión por vencer y siniestro menor
+# Subtest: ESC SIM02M Motocicleta con SOAT vencido
+ok 28 - ESC SIM02M Motocicleta con SOAT vencido
+# Subtest: ESC SIM305 Solo ficha técnica
+ok 29 - ESC SIM305 Solo ficha técnica
+# Subtest: ESC SIM206 Fuente de siniestros caída
+ok 30 - ESC SIM206 Fuente de siniestros caída
+# Subtest: ESC SIM308 Fuentes en conflicto
+ok 31 - ESC SIM308 Fuentes en conflicto
+# Subtest: ESC SIM306 Datos de hace 3 días
+ok 32 - ESC SIM306 Datos de hace 3 días
+# Subtest: ESC SIM307 Vigencias sin fecha
+ok 33 - ESC SIM307 Vigencias sin fecha
+# Subtest: ESC SIM429 Límite de solicitudes
+ok 34 - ESC SIM429 Límite de solicitudes
+# Subtest: ESC SIM401 Credenciales rechazadas
+ok 35 - ESC SIM401 Credenciales rechazadas
+# Subtest: ESC SIM402 Sin créditos en el proveedor
+ok 36 - ESC SIM402 Sin créditos en el proveedor
+# Subtest: ESC SIM408 Proveedor lento (timeout)
+ok 37 - ESC SIM408 Proveedor lento (timeout)
+# Subtest: ESC-90 una placa SIM fuera del catálogo es "inexistente", no un informe
+ok 38 - ESC-90 una placa SIM fuera del catálogo es "inexistente", no un informe
+# Subtest: ESC-91 los errores no recuperables no se reintentan y los recuperables sí
+ok 39 - ESC-91 los errores no recuperables no se reintentan y los recuperables sí
+# Subtest: ESC-92 hallazgos críticos encabezan el informe y el resumen lo dice
+ok 40 - ESC-92 hallazgos críticos encabezan el informe y el resumen lo dice
+# Subtest: ESC-93 conflicto entre fuentes: no se muestra como "sin prendas"
+ok 41 - ESC-93 conflicto entre fuentes: no se muestra como "sin prendas"
+# Subtest: ESC-94 vigencias sin fecha no se muestran como vigentes ni vencidas
+ok 42 - ESC-94 vigencias sin fecha no se muestran como vigentes ni vencidas
+# Subtest: ESC-95 datos antiguos o vigencias sin fecha impiden el resumen tranquilizador
+ok 43 - ESC-95 datos antiguos o vigencias sin fecha impiden el resumen tranquilizador
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1612.655626
+
+> plataforma-vehicular-mvp-demo@0.1.0 test:poc
+> node --test "../poc/tests/*.test.ts"
+
+TAP version 13
+# Subtest: PT-01 validación: normaliza placas de carro y moto
+ok 1 - PT-01 validación: normaliza placas de carro y moto
+# Subtest: PT-02 placa inválida: rechaza formatos e inyecciones
+ok 2 - PT-02 placa inválida: rechaza formatos e inyecciones
+# Subtest: PT-03 consulta exitosa (simulada) automóvil y motocicleta
+ok 3 - PT-03 consulta exitosa (simulada) automóvil y motocicleta
+# Subtest: PT-04 vehículo inexistente: 404 no se reintenta ni cambia de proveedor
+ok 4 - PT-04 vehículo inexistente: 404 no se reintenta ni cambia de proveedor
+# Subtest: PT-05 respuesta incompleta: vacío de información genera alerta informativa, no "sin registros"
+ok 5 - PT-05 respuesta incompleta: vacío de información genera alerta informativa, no "sin registros"
+# Subtest: PT-06 datos contradictorios: se detectan y se alertan
+ok 6 - PT-06 datos contradictorios: se detectan y se alertan
+# Subtest: PT-07 timeout: aborta, reintenta y luego usa el proveedor alternativo
+ok 7 - PT-07 timeout: aborta, reintenta y luego usa el proveedor alternativo
+# Subtest: PT-08 error de autenticación: no reintenta con el mismo proveedor
+ok 8 - PT-08 error de autenticación: no reintenta con el mismo proveedor
+# Subtest: PT-09 límite de solicitudes y PT-10 caída: reintenta con backoff
+ok 9 - PT-09 límite de solicitudes y PT-10 caída: reintenta con backoff
+# Subtest: PT-11 créditos agotados: no reintenta; pasa al alternativo
+ok 10 - PT-11 créditos agotados: no reintenta; pasa al alternativo
+# Subtest: PT-12 consultas duplicadas concurrentes: una sola llamada al proveedor
+ok 11 - PT-12 consultas duplicadas concurrentes: una sola llamada al proveedor
+# Subtest: PT-13 política: placa de referencia y producción bloqueadas
+ok 12 - PT-13 política: placa de referencia y producción bloqueadas
+# Subtest: PT-14 control de costos: rechaza si el costo planificado supera el tope
+ok 13 - PT-14 control de costos: rechaza si el costo planificado supera el tope
+# Subtest: PT-15 anti-SSRF: host de proveedor fuera de allowlist
+ok 14 - PT-15 anti-SSRF: host de proveedor fuera de allowlist
+# Subtest: PT-16 mapeo de errores documentados de PlacApi
+ok 15 - PT-16 mapeo de errores documentados de PlacApi
+# Subtest: PT-17 normalización PlacApi con respuesta SINTÉTICA basada en la documentación
+ok 16 - PT-17 normalización PlacApi con respuesta SINTÉTICA basada en la documentación
+# Subtest: PT-18 manejo de información sensible: redacción profunda
+ok 17 - PT-18 manejo de información sensible: redacción profunda
+# Subtest: PT-19 comparación de precio con el caso del informe de referencia
+ok 18 - PT-19 comparación de precio con el caso del informe de referencia
+# Subtest: PT-20 contrato PlacApi: normaliza el ejemplo oficial de sandbox (openapi.json)
+ok 19 - PT-20 contrato PlacApi: normaliza el ejemplo oficial de sandbox (openapi.json)
+# Subtest: PT-21 verificaciones cruzadas: regrabado y bandera de prendas contradictoria
+ok 20 - PT-21 verificaciones cruzadas: regrabado y bandera de prendas contradictoria
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 366.854473
+
+> plataforma-vehicular-mvp-demo@0.1.0 scan:secrets
+> node scripts/scan-secrets.mjs
+
+Escaneo de secretos: sin hallazgos en /home/user/work
+
+> plataforma-vehicular-mvp-demo@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 26ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 174ms
+  Running TypeScript ...
+  Finished TypeScript in 1342ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/4) ...
+  Generating static pages using 3 workers (1/4) 
+  Generating static pages using 3 workers (2/4) 
+  Generating static pages using 3 workers (3/4) 
+✓ Generating static pages using 3 workers (4/4) in 144ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /informe/[placa]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

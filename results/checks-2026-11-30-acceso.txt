@@ -1,0 +1,12 @@
+Verificaciones 2026-11-30 (acceso y confirmación de consultas reales)
+# tests 64
+# pass 64
+# fail 0
+PoC:
+# tests 20
+# pass 20
+# fail 0
+Escaneo de secretos: sin hallazgos en /home/user/work
+lint OK, typecheck OK, build OK
+Flujo en Chrome (modo real, llave falsa, red bloqueada): acceso con código incorrecto rechazado; correcto entra; placa no autorizada rechazada en el formulario; GET /informe/ABC123 lleva a /confirmar; sin casilla no consulta; con casilla consulta 1 vez y muestra el resultado; cookie HttpOnly SameSite=Strict; cerrar sesión vuelve a /acceso.
+curl: GET sin sesión -> 307 /acceso; Host 192.168.1.5 -> 403; POST sin sesión -> 401. Logs sin llave, sin código y con placa enmascarada.
