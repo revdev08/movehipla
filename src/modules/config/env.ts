@@ -44,6 +44,12 @@ export interface AppConfig {
   placapiApiKey?: string;
   /** Código de acceso a la página en modos PlacApi. Nunca se registra. */
   accessCode?: string;
+  /**
+   * SAVE_FULL_RESPONSE=si (solo modos PlacApi): guarda cifrada la respuesta
+   * JSON completa de PlacApi para validarla campo por campo en /validar/PLACA.
+   * Puede incluir datos del propietario: queda solo en este equipo.
+   */
+  saveFullResponse: boolean;
   live?: LiveConfig;
 }
 
@@ -106,17 +112,21 @@ export function loadConfig(env: Env = process.env): AppConfig {
     demoLatencyMs: intIn(env, 'DEMO_LATENCY_MS', 0, 10_000, 1200),
     providerTimeoutMs: intIn(env, 'PROVIDER_TIMEOUT_MS', 500, 90_000, isPlacApi ? 30_000 : 8000),
     logLevel: level,
+    saveFullResponse: false,
   };
 
   if (isPlacApi) {
     const key = env.PLACAPI_API_KEY?.trim();
-    if (!key) throw new ConfigError(`${provider} requiere PLACAPI_API_KEY en la consola (nunca en un archivo).`);
+    if (!key) throw new ConfigError(`${provider} requiere PLACAPI_API_KEY (en .env.local, que Git ignora, o en la consola con "npm run iniciar").`);
     cfg.placapiApiKey = key;
     const code = env.APP_ACCESS_CODE?.trim().toUpperCase().replace(/[\s-]/g, '');
     if (!code || code.length < 10) {
-      throw new ConfigError(`${provider} requiere APP_ACCESS_CODE (mín. 10 caracteres) para proteger la página. Usa "npm run iniciar", que lo genera.`);
+      throw new ConfigError(`${provider} requiere APP_ACCESS_CODE (mín. 10 caracteres) para proteger la página. Defínelo en .env.local o usa "npm run iniciar", que lo genera.`);
     }
     cfg.accessCode = code;
+    const full = (env.SAVE_FULL_RESPONSE ?? '').trim().toLowerCase();
+    if (full !== '' && full !== 'si' && full !== 'no') throw new ConfigError('SAVE_FULL_RESPONSE debe ser "si" o "no".');
+    cfg.saveFullResponse = full === 'si';
   }
 
   if (provider === 'placapi-live') {
@@ -140,6 +150,7 @@ export function describeConfig(cfg: AppConfig): Record<string, unknown> {
     providerTimeoutMs: cfg.providerTimeoutMs,
     apiKeyPresent: Boolean(cfg.placapiApiKey),
     accessGate: Boolean(cfg.accessCode),
+    saveFullResponse: cfg.saveFullResponse,
     ...(cfg.live ? { authorizedPlates: cfg.live.authorizedPlates.size, creditBudget: cfg.live.creditBudget, maxCreditsPerQuery: cfg.live.maxCreditsPerQuery } : {}),
   };
 }

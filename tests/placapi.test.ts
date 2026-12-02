@@ -10,8 +10,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadConfig, ConfigError } from '../src/modules/config/env.ts';
 import { readdirSync as lsDir } from 'node:fs';
-import { loadReport } from '../src/modules/storage/report-store.ts';
-import { consultarPlaca, estadoConsultaReal, MIN_MS_BETWEEN_LIVE, resetLiveStateForTests, resultadoGuardado } from '../src/modules/queries/query-service.ts';
+import { loadRaw, loadReport } from '../src/modules/storage/report-store.ts';
+import { consultarPlaca, estadoConsultaReal, respuestaCompleta, MIN_MS_BETWEEN_LIVE, resetLiveStateForTests, resultadoGuardado } from '../src/modules/queries/query-service.ts';
 import { PlacApiReportProvider, countTramites } from '../src/modules/providers/placapi-provider.ts';
 import { normalizeReporteHurto } from '../src/modules/providers/placapi-hurto.ts';
 import { CreditLedger } from '../src/modules/providers/credit-ledger.ts';
@@ -300,4 +300,40 @@ test('PA-16 real: el informe pagado se guarda cifrado y se reabre tras reiniciar
   assert.equal(s.ledger.spent(), 12, 'no volvió a cobrar');
   resetLiveStateForTests();
   assert.equal(estadoConsultaReal('ABC123', { config: s.config, ledger: s.ledger, storeDir: store })!.alreadyHave, true);
+});
+
+test('PA-17 modo validación: guarda cifrada la respuesta completa, fuera de la evidencia y del log', async () => {
+  const s = liveSetup(allOk, { SAVE_FULL_RESPONSE: 'si' });
+  assert.equal(s.config.saveFullResponse, true);
+  const { post, calls } = fakePost(allOk);
+  const provider = new PlacApiReportProvider({ environment: 'production', apiKey: KEY, post, keepRaw: true });
+  const rawDir = path.join(s.dir, 'respuestas');
+  const r = await consultarPlaca('ABC123', { ...s.opts, provider, rawDir });
+  assert.equal(r.kind, 'ok');
+  assert.equal(calls.length, 3);
+  const files = lsDir(rawDir);
+  assert.equal(files.length, 1);
+  assert.doesNotMatch(readFileSync(path.join(rawDir, files[0]), 'utf8'), /ABC123|SINTETICO/, "cifrado");
+  const saved = loadRaw('ABC123', KEY, rawDir)!;
+  assert.equal(saved.mode, 'real');
+  assert.equal(saved.outcome, 'ok');
+  assert.deepEqual(saved.responses.map((x) => x.endpoint).sort(), ['/api/consulta-placa', '/api/perdida-total', '/api/reporte-hurto']);
+  const full = saved.responses.find((x) => x.endpoint === '/api/consulta-placa')!;
+  assert.deepEqual(full.body, consultaLive(), 'el JSON llega completo, sin normalizar');
+  assert.equal(loadRaw('ABC123', 'otra-llave-distinta-000000', rawDir), null);
+  assert.equal(respuestaCompleta('abc-123', { config: s.config, rawDir })?.plate, 'ABC123');
+  // Nada de la respuesta completa en evidencia ni en el log.
+  const ev = lsDir(path.join(s.dir, 'evidencia')).map((f) => readFileSync(path.join(s.dir, 'evidencia', f), 'utf8')).join('\n');
+  assert.doesNotMatch(ev, /"raw"|responses/);
+  assert.doesNotMatch(s.lines.join("\n"), /"raw"|"body"|SINTETICO|ABC123/);
+
+  // Sin el modo activado no se guarda nada aunque el proveedor conserve el cuerpo.
+  resetLiveStateForTests();
+  const off = liveSetup(allOk);
+  assert.equal(off.config.saveFullResponse, false);
+  const p2 = new PlacApiReportProvider({ environment: 'production', apiKey: KEY, post: fakePost(allOk).post, keepRaw: true });
+  const offDir = path.join(off.dir, 'respuestas');
+  await consultarPlaca('ABC123', { ...off.opts, provider: p2, rawDir: offDir });
+  assert.throws(() => lsDir(offDir));
+  assert.throws(() => loadConfig({ VEHICLE_PROVIDER: 'placapi-sandbox', PLACAPI_API_KEY: KEY, APP_ACCESS_CODE: CODE, SAVE_FULL_RESPONSE: 'tal vez' }), ConfigError);
 });

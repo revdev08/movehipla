@@ -23,7 +23,8 @@ function find(items: ReportItem[], label: string): string | null {
   return it && it.value && it.state !== 'no_disponible' && it.state !== 'no_consultado' ? it.value : null;
 }
 
-export function Report({ report: r }: { report: ReportView }) {
+/** `validarHref`: solo si hay respuesta completa guardada (modo validación). */
+export function Report({ report: r, validarHref }: { report: ReportView; validarHref?: string }) {
   const risk = r.alerts.filter((a) => a.kind !== 'vacio_de_informacion');
   const gaps = r.alerts.filter((a) => a.kind === 'vacio_de_informacion');
   const name = [find(r.vehicle, 'Marca'), find(r.vehicle, 'Línea')].filter(Boolean).join(' ') || 'Vehículo';
@@ -83,6 +84,11 @@ export function Report({ report: r }: { report: ReportView }) {
             <a className="btn" href={pdfHref} download>
               Descargar PDF
             </a>
+            {validarHref ? (
+              <Link href={validarHref} className="btn btn-ghost">
+                Ver JSON completo
+              </Link>
+            ) : null}
             <Link href="/" className="btn btn-ghost">
               Nueva consulta
             </Link>

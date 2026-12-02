@@ -16,7 +16,7 @@
 import { isAbortError, postJson, type HttpResponse } from '../../../../poc/src/http.ts';
 import { mergePerdidaTotal, normalizeConsultaPlaca } from '../../../../poc/src/normalize/placapi.ts';
 import { mapError } from '../../../../poc/src/providers/placapi.ts';
-import { assertPolicy, type Capability, type CapabilityCost, type ProviderResult, type QueryContext, type VehicleDataProvider } from '../../../../poc/src/providers/provider.ts';
+import { BLOCKED_PLATES, type Capability, type CapabilityCost, type ProviderResult, type QueryContext, type VehicleDataProvider } from '../../../../poc/src/providers/provider.ts';
 import { ProviderError, type ProviderCallMetrics, type SourceRef } from '../../../../poc/src/types.ts';
 import { shapeOf } from '../../../../poc/src/redact.ts';
 import { mergeHurto } from './placapi-hurto.ts';
@@ -53,6 +53,8 @@ export interface CallReport {
   calls: EndpointCall[];
   /** Valores distintos de solicitudes[].tramitesRealizados con su conteo (hipótesis de número de propietarios). */
   tramites?: Record<string, number>;
+  /** Solo con keepRaw: cuerpos completos. NUNCA va a la evidencia (query-service lo separa). */
+  raw?: Array<{ endpoint: string; httpStatus: number | null; body: unknown }>;
 }
 
 export interface PlacApiProviderOptions {
@@ -60,8 +62,12 @@ export interface PlacApiProviderOptions {
   apiKey: string;
   timeoutMs?: number;
   baseUrl?: string;
+  /** La placa de referencia (XOS43H) solo se consulta si su propietario lo autorizó. */
+  allowReferencePlate?: boolean;
   /** Permite inyectar un cliente HTTP en pruebas. */
   post?: typeof postJson;
+  /** Modo validación: conserva las respuestas completas para guardarlas cifradas. */
+  keepRaw?: boolean;
 }
 
 const ALLOWED_HOSTS = new Set(['sandbox.placapi.com', 'placapi.com']);
@@ -74,6 +80,8 @@ export class PlacApiReportProvider implements VehicleDataProvider {
   private readonly timeoutMs: number;
   private readonly post: typeof postJson;
   private readonly reports = new Map<string, CallReport>();
+  private readonly allowReferencePlate: boolean;
+  private readonly keepRaw: boolean;
 
   constructor(opts: PlacApiProviderOptions) {
     this.environment = opts.environment;
@@ -82,6 +90,8 @@ export class PlacApiReportProvider implements VehicleDataProvider {
     this.baseUrl = opts.baseUrl ?? (opts.environment === 'sandbox' ? 'https://sandbox.placapi.com' : 'https://placapi.com');
     if (!ALLOWED_HOSTS.has(new URL(this.baseUrl).hostname)) throw new Error('Host de proveedor no permitido (allowlist anti-SSRF).');
     this.post = opts.post ?? postJson;
+    this.allowReferencePlate = opts.allowReferencePlate ?? false;
+    this.keepRaw = opts.keepRaw ?? false;
   }
 
   capabilities(): CapabilityCost[] {
@@ -109,7 +119,14 @@ export class PlacApiReportProvider implements VehicleDataProvider {
   }
 
   async queryByPlate(plate: string, wanted: Capability[], ctx: QueryContext): Promise<ProviderResult> {
-    assertPolicy(plate, this.environment);
+    // Misma política que assertPolicy de la PoC, con una excepción explícita para la
+    // placa de referencia cuando su propietario la autorizó (2026-11-30).
+    if (BLOCKED_PLATES.has(plate) && !this.allowReferencePlate) {
+      throw new ProviderError('blocked_by_policy', `La placa ${plate} no está autorizada para consultas reales.`, { retryable: false, charged: false });
+    }
+    if (this.environment === 'production' && process.env.POC_ALLOW_PRODUCTION !== 'si-autorizado-por-escrito') {
+      throw new ProviderError('blocked_by_policy', 'Consultas de producción deshabilitadas (generan cobros).', { retryable: false, charged: false });
+    }
     const endpoints = [...new Set(COSTS.filter((c) => wanted.includes(c.capability)).map((c) => c.endpoint as PlacApiEndpoint))];
     if (!endpoints.includes('/api/consulta-placa')) throw new ProviderError('invalid_input', 'El informe necesita consulta-placa.', { retryable: false, charged: false });
     const planned = endpoints.reduce((n, e) => n + ENDPOINT_COSTS[e], 0);
@@ -201,6 +218,7 @@ export class PlacApiReportProvider implements VehicleDataProvider {
       // Sin reintento automático aquí: el orquestador del MVP usa un solo intento con PlacApi.
       throw new ProviderError(kind, `Fallo de red o timeout en ${endpoint}`, { retryable: true, charged: charged === 0 ? false : 'unknown' });
     }
+    if (this.keepRaw) (report.raw ??= []).push({ endpoint, httpStatus: res.status, body: res.body });
     const b = (res.body ?? {}) as Record<string, unknown>;
     const mode = typeof b.mode === 'string' ? b.mode : null;
     const fromCache = typeof b.fromCache === 'boolean' ? b.fromCache : null;

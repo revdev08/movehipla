@@ -24,7 +24,7 @@ import { providerFromConfig } from '../providers/factory.ts';
 import { CreditLedger } from '../providers/credit-ledger.ts';
 import { FULL_REPORT_MAX_CREDITS, PlacApiReportProvider } from '../providers/placapi-provider.ts';
 import { buildReport } from '../reports/build-report.ts';
-import { loadReport, saveReport } from '../storage/report-store.ts';
+import { loadRaw, loadReport, saveRaw, saveReport, type SavedRaw } from '../storage/report-store.ts';
 import type { DataMode, ReportView } from '../reports/types.ts';
 
 const WANTED: Capability[] = ['vehicle_identity', 'soat', 'rtm', 'liens', 'legal_limitations', 'insurance_claims', 'total_loss', 'theft_report'];
@@ -53,6 +53,8 @@ export interface QueryOptions {
   evidenceDir?: string | false;
   /** Carpeta de informes reales guardados (pruebas). `false` desactiva guardar y leer. */
   storeDir?: string | false;
+  /** Carpeta de respuestas completas (modo validación). `false` desactiva guardar. */
+  rawDir?: string | false;
 }
 
 /** Informes reales ya pagados en este proceso, para no cobrar de nuevo al recargar la página. */
@@ -95,9 +97,21 @@ function savedOutcome(plate: string, cfg: AppConfig, storeDir?: string | false):
   const saved = loadReport(plate, cfg.placapiApiKey, storeDir);
   if (!saved) return null;
   const report = buildReport({ plate, vehicle: saved.vehicle, warnings: saved.warnings, now: new Date(saved.savedAt), mode: 'real' });
-  report.savedNotice = `Informe guardado de la consulta del ${report.generatedAtLabel}. Se abrió sin volver a consultar ni gastar créditos.`;
+  report.savedNotice = `Informe guardado de la consulta del ${report.generatedAtLabel.replace(/\.$/, "")}. Se abrió sin volver a consultar ni gastar créditos.`;
   liveCache.set(plate, { report, at: Date.now() });
   return { kind: 'ok', report };
+}
+
+/**
+ * Respuesta completa guardada (modo validación). Solo lee el archivo cifrado;
+ * nunca llama al proveedor. null fuera de los modos PlacApi o si no existe.
+ */
+export function respuestaCompleta(raw: string, opts: { config?: AppConfig; rawDir?: string } = {}): SavedRaw | null {
+  const v = normalizePlate(String(raw ?? '').slice(0, 20));
+  if (!v.ok || !v.normalized) return null;
+  const cfg = opts.config ?? loadConfig();
+  if (cfg.vehicleProvider === 'simulated' || !cfg.placapiApiKey) return null;
+  return loadRaw(v.normalized, cfg.placapiApiKey, opts.rawDir);
 }
 
 export interface EstadoConsultaReal {
@@ -252,6 +266,17 @@ async function run(
   const finish = (outcome: string, extra: FinishExtra = {}) => {
     if (!isPlacApi) return { charged: 0, unknown: false };
     const callReport = (provider as PlacApiReportProvider).takeReport(correlationId);
+    // La respuesta completa nunca va a la evidencia ni al log: solo al archivo cifrado.
+    const raw = callReport?.raw;
+    if (callReport) delete callReport.raw;
+    if (raw?.length && cfg.saveFullResponse && cfg.placapiApiKey && opts.rawDir !== false && mode !== 'simulado') {
+      try {
+        saveRaw({ plate, savedAt: startedAt.toISOString(), mode, outcome, responses: raw }, cfg.placapiApiKey, opts.rawDir);
+        log.info('raw.saved', { correlationId, responses: raw.length });
+      } catch (e) {
+        log.error('raw.save_failed', { correlationId, error: e instanceof Error ? e.message : 'unknown' });
+      }
+    }
     const credits = callReport ? PlacApiReportProvider.creditsOf(callReport.calls) : { charged: 0, unknown: false };
     const charged = mode === 'sandbox' ? 0 : credits.charged;
     budget?.ledger.settle(correlationId, charged, outcome);

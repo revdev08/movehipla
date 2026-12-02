@@ -37,7 +37,7 @@ export async function ingresar(_prev: LoginState, form: FormData): Promise<Login
     limiter.fail();
     log.warn('auth.failed', {});
     await new Promise((r) => setTimeout(r, 600));
-    return { error: 'Código incorrecto. Está en la consola donde iniciaste el servidor.' };
+    return { error: 'Código incorrecto. Es el APP_ACCESS_CODE de tu .env.local o el que muestra la consola.' };
   }
   limiter.success();
   (await cookies()).set(SESSION_COOKIE, createSessionToken(sessionSecret(cfg)), {

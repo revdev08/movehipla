@@ -1,0 +1,253 @@
+{
+  "mode": "live",
+  "plate": "***323",
+  "correlationId": "3e9ed8f1-20c3-4961-a14a-4af27817feff",
+  "startedAt": "2026-12-02T03:59:48.981Z",
+  "outcome": "ok",
+  "creditsCharged": 13,
+  "creditsUnknown": false,
+  "completeness": "completo",
+  "alerts": [
+    "PERITAJE"
+  ],
+  "vehicleClass": "automovil",
+  "fieldStatus": {
+    "vehicleClass": "reported",
+    "make": "reported",
+    "line": "reported",
+    "modelYear": "reported",
+    "color": "reported",
+    "engineCc": "reported",
+    "fuel": "reported",
+    "serviceType": "reported",
+    "registrationStatus": "reported",
+    "registrationDate": "reported",
+    "transitAuthority": "reported",
+    "soat": "reported",
+    "rtm": "reported",
+    "liens": "not_found",
+    "legalLimitations": "not_found",
+    "insuranceClaims": "not_found",
+    "totalLoss": "not_found",
+    "theftReport": "not_found",
+    "ownerCount": "not_queried",
+    "regrabado": "not_found"
+  },
+  "unmappedFields": [],
+  "providerWarnings": 0,
+  "tramites": {
+    "TRÁMITE TRASPASO": 1,
+    "TRAMITE REVISION TECNICO MECANICA": 3,
+    "TRÁMITE LEVANTAMIENTO ALERTA": 1
+  },
+  "calls": [
+    {
+      "endpoint": "/api/consulta-placa",
+      "httpStatus": 200,
+      "latencyMs": 14065,
+      "outcome": "ok",
+      "charged": 10,
+      "mode": "live",
+      "fromCache": null,
+      "shape": {
+        "data": {
+          "datosTecnicos": {
+            "capacidadCarga": "null",
+            "pesoBrutoVehicular": "string",
+            "noEjes": "string",
+            "noLlantas": "null",
+            "alto": "null",
+            "ancho": "null",
+            "largo": "null",
+            "pasajerosTotal": "null",
+            "pasajerosSentados": "string",
+            "rodaje": "null",
+            "peso": "null"
+          },
+          "documentNumber": "null",
+          "garantiasFavorDe": [],
+          "garantiasMobiliarias": [],
+          "informacionBlindaje": {
+            "blindado": "null",
+            "nivelBlindaje": "null",
+            "nivelBlindajeNumero": "null",
+            "fechaBlindaje": "null",
+            "fechaDesblindaje": "null",
+            "numeroResolucion": "null",
+            "tipoBlindajeNombre": "null",
+            "fechaExpedicionCertificado": "null",
+            "fechaExpedicionCertificadoFormatoWS": "null",
+            "idDocumentoCertificadoBlindaje": "null",
+            "autorizacion": "null"
+          },
+          "informacionGeneral": {
+            "capacidadCarga": "null",
+            "cilindraje": "string",
+            "claseVehiculo": "string",
+            "clasificacion": "string",
+            "color": "string",
+            "diasMatriculado": "string",
+            "esRegrabadoChasis": "string",
+            "esRegrabadoMotor": "string",
+            "esRegrabadoSerie": "string",
+            "esRegrabadoVin": "string",
+            "estadoDelVehiculo": "string",
+            "fechaExpedLTImportacion": "null",
+            "fechaMatricula": "string",
+            "fechaRegistro": "string",
+            "fechaVenciLTImportacion": "null",
+            "idTipoServicio": "string",
+            "linea": "string",
+            "marca": "string",
+            "modelo": "string",
+            "mostrarSolicitudes": "string",
+            "noChasis": "string",
+            "noEjes": "string",
+            "noIdentificacion": "null",
+            "noLicenciaTransito": "string",
+            "noMotor": "string",
+            "noPlaca": "string",
+            "noSerie": "null",
+            "noVin": "string",
+            "nombrePais": "null",
+            "organismoTransito": "string",
+            "pasajerosSentados": "string",
+            "pasajerosTotal": "null",
+            "pesoBruto": "string",
+            "prendas": "string",
+            "puertas": "string",
+            "repotenciado": "string",
+            "seguridadEstado": "string",
+            "subpartida": "null",
+            "tarjetaServicio": "string",
+            "tieneGravamenes": "string",
+            "tieneLTImportacion": "boolean",
+            "tipoCarroceria": "string",
+            "tipoCombustible": "string",
+            "tipoMaquinaria": "null",
+            "tipoServicio": "string",
+            "validacionDIAN": "string",
+            "vehiculoEnsenanza": "string",
+            "verValidaDIAN": "boolean"
+          },
+          "limitacionPropiedad": [],
+          "normalizacionSaneamiento": [
+            {
+              "deficienciaMatriculaInicial": "string",
+              "vehiculoNormalizado": "string",
+              "fecha": "null",
+              "numeroActoAdministrativo": "null",
+              "descargaCertificado": "null",
+              "solicitudNormalizacion": "null"
+            }
+          ],
+          "plate": "string",
+          "polizasResponsabilidadCivil": [],
+          "soat": [
+            {
+              "entidadExpideSoat": "string",
+              "estado": "string",
+              "estadoSoat": "string",
+              "fechaExpediSoat": "string",
+              "fechaExpedicion": "string",
+              "fechaVencimiento": "string",
+              "fechaVigencia": "string",
+              "noPoliza": "string",
+              "nombrePais": "null",
+              "origen": "string",
+              "placa": "null",
+              "tipoTarifa": "string"
+            }
+          ],
+          "solicitudes": [
+            {
+              "noSolicitud": "string",
+              "fechaSolicitud": "string",
+              "estado": "string",
+              "tramitesRealizados": "string",
+              "entidad": "string"
+            }
+          ],
+          "tarjetaOperacion": "null",
+          "tecnoMecanica": [
+            {
+              "cdaExpide": "string",
+              "estado": "string",
+              "fechaExpedicion": "string",
+              "fechaVencimiento": "string",
+              "informacionConsistente": "string",
+              "nroCertificado": "string",
+              "numeroPlaca": "string",
+              "tipoRevision": "string",
+              "url": "string",
+              "vigente": "string"
+            }
+          ],
+          "vin": "string",
+          "certificadoDesintegracion": "null",
+          "certificadoDijin": "null",
+          "desintegracion": "null",
+          "informacionGps": "null",
+          "informacionRepotenciado": "null",
+          "permisosPcr": [],
+          "polizaCaucion": "null",
+          "prendasGarantiaMobiliaria": [],
+          "registroInicial": "null",
+          "registroInicialInvc": "null"
+        },
+        "mode": "string",
+        "fetchedAt": "string"
+      }
+    },
+    {
+      "endpoint": "/api/perdida-total",
+      "httpStatus": 200,
+      "latencyMs": 1029,
+      "outcome": "ok",
+      "charged": 2,
+      "mode": "live",
+      "fromCache": null,
+      "shape": {
+        "source": "string",
+        "status": "string",
+        "data": {
+          "placa": "string",
+          "perdidaTotal": "boolean",
+          "totalSiniestros": "number",
+          "siniestros": [],
+          "fuente": "string",
+          "cobertura": "string"
+        },
+        "fetchedAt": "string",
+        "mode": "string"
+      }
+    },
+    {
+      "endpoint": "/api/reporte-hurto",
+      "httpStatus": 200,
+      "latencyMs": 9566,
+      "outcome": "ok",
+      "charged": 1,
+      "mode": "live",
+      "fromCache": null,
+      "shape": {
+        "source": "string",
+        "fetchedAt": "string",
+        "mode": "string",
+        "status": "string",
+        "data": {
+          "placa": "string",
+          "reportadoHurto": "boolean",
+          "denunciaHurtoActiva": "boolean",
+          "totalRegistros": "number",
+          "registros": [],
+          "extincionDominio": [],
+          "bienesAdministrados": "number",
+          "fuente": "string",
+          "cobertura": "string"
+        },
+        "cost": "number"
+      }
+    }
+  ]
+}

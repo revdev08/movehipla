@@ -15,7 +15,7 @@ import { DemoProvider } from '../src/modules/providers/demo-provider.ts';
 import { scanDir, scanText } from '../scripts/scan-secrets.mjs';
 
 test('FUN-01 configuración: valores por defecto y rechazo de valores inválidos', () => {
-  assert.deepEqual(loadConfig({}), { vehicleProvider: 'simulated', demoLatencyMs: 1200, providerTimeoutMs: 8000, logLevel: 'info' });
+  assert.deepEqual(loadConfig({}), { vehicleProvider: 'simulated', demoLatencyMs: 1200, providerTimeoutMs: 8000, logLevel: 'info', saveFullResponse: false });
   assert.equal(loadConfig({ DEMO_LATENCY_MS: '0', LOG_LEVEL: 'silent' }).demoLatencyMs, 0);
   for (const env of [{ VEHICLE_PROVIDER: 'placapi' }, { DEMO_LATENCY_MS: '-1' }, { DEMO_LATENCY_MS: 'rápido' }, { PROVIDER_TIMEOUT_MS: '100' }, { PROVIDER_TIMEOUT_MS: '99999' }, { LOG_LEVEL: 'verbose' }]) {
     assert.throws(() => loadConfig(env), ConfigError, JSON.stringify(env));

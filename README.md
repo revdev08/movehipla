@@ -74,13 +74,14 @@ Todas las variables son opcionales en modo simulado; ver `.env.example`. Un valo
 | `PROVIDER_TIMEOUT_MS` | 500–90000, por llamada | 8000 simulado, 30000 PlacApi |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error`, `silent` | `info` |
 | `PLACAPI_API_KEY` | llave de PlacApi, **solo en la consola** | obligatoria en modos PlacApi |
-| `APP_ACCESS_CODE` | código para entrar a la página, mín. 10 caracteres (lo genera `npm run iniciar`) | obligatoria en modos PlacApi |
+| `APP_ACCESS_CODE` | código para entrar a la página, mín. 10 caracteres (lo eliges en `.env.local` o lo genera `npm run iniciar`) | obligatoria en modos PlacApi |
 | `POC_ALLOW_PRODUCTION` | `si-autorizado-por-escrito` | obligatoria en `placapi-live` |
 | `AUTHORIZED_PLATES` | placas autorizadas por su propietario, separadas por coma | obligatoria en `placapi-live` |
 | `PLACAPI_CREDIT_BUDGET` | créditos máximos de toda la prueba | obligatoria en `placapi-live` |
 | `MAX_CREDITS_PER_QUERY` | tope por informe, 1–50 | 13 |
 | `ALLOW_REFERENCE_PLATE` | `si-es-mi-vehiculo` para permitir XOS43H (moto del fundador, autorizada el 2026-11-30) | bloqueada |
 | `PLACAPI_ALLOW_REPEAT` | `si` para volver a pagar una placa ya consultada en 24 h | no |
+| `SAVE_FULL_RESPONSE` | `si` para guardar cifrada la respuesta JSON completa y verla en `/validar/PLACA` | no |
 
 ## PlacApi: sandbox y prueba con datos reales
 
@@ -90,25 +91,30 @@ Un informe completo usa tres consultas: `consulta-placa` (10 créditos), `perdid
 
 **Evidencia:** cada consulta a PlacApi deja un archivo en `results/placapi/` con la placa enmascarada, estados por campo, forma del JSON (solo claves), conteo de trámites de `solicitudes`, latencias y créditos. Nunca guarda la llave, la placa completa ni valores del vehículo.
 
-### Cómo usarla: `npm run iniciar`
+### Cómo probar en local (recomendado): `.env.local` + `npm run dev`
 
-Desde `mvehipla`, en PowerShell:
+1. Copia la plantilla una sola vez: `copy .env.example .env.local`. Git ignora `.env.local` y el escaneo de secretos lo permite solo si está ignorado.
+2. En `.env.local` pon tu llave (`PLACAPI_API_KEY`), inventa un código de acceso (`APP_ACCESS_CODE`, mínimo 10 caracteres) y elige el modo en `VEHICLE_PROVIDER`.
+3. Arranca con `npm run dev` y abre http://localhost:3000. No hace falta compilar.
+4. Para cambiar de modo, edita `VEHICLE_PROVIDER` (y en modo real descomenta sus líneas), guarda y reinicia `npm run dev` (Ctrl+C y otra vez).
 
-```powershell
-npm run iniciar
+Ejemplo de `.env.local` para la prueba real:
+
+```
+VEHICLE_PROVIDER=placapi-live
+PLACAPI_API_KEY=tu-llave
+APP_ACCESS_CODE=un-codigo-que-inventes
+POC_ALLOW_PRODUCTION=si-autorizado-por-escrito
+AUTHORIZED_PLATES=PLACA_CARRO,XOS43H
+ALLOW_REFERENCE_PLATE=si-es-mi-vehiculo
+PLACAPI_CREDIT_BUDGET=26
 ```
 
-El script pregunta el modo (sandbox, real o simulado), pide la llave **oculta** (no se ve ni queda en el historial), y en modo real las placas autorizadas y el tope de créditos. Luego compila, arranca y muestra en la consola:
+Ojo: la carpeta del proyecto está en OneDrive, así que `.env.local` (con la llave) se sincroniza con tu nube de OneDrive. Si no quieres eso, usa `npm run iniciar`, que pide la llave sin guardarla.
 
-```
- Abre  http://localhost:3000
- Código de acceso:  XXXX-XXXX-XXXX
-```
+### Alternativa sin archivo: `npm run iniciar`
 
-Abre la dirección, escribe el código y consulta desde la página. Para detener: Ctrl+C. Al cerrarse, el script borra todas las variables (llave y código incluidos). Nada queda en archivos.
-
-1. **Sandbox (0 créditos):** elige 1 y consulta las placas de prueba de la pantalla (por ejemplo `BAF579` o la moto `LRN05H`).
-2. **Datos reales (cobra créditos):** elige 2, escribe las placas autorizadas (por ejemplo `PLACA_CARRO,XOS43H`; si incluyes XOS43H se habilita con `ALLOW_REFERENCE_PLATE`) y el tope (Enter = 26). En la página, cada placa pasa por una pantalla que muestra el costo máximo y los créditos usados, y solo consulta al marcar la casilla y pulsar el botón rojo.
+Pide el modo, la llave (oculta) y en modo real las placas y el tope; genera un código de acceso nuevo, compila y arranca. Nada queda en archivos.
 
 Comparte los archivos de `results/placapi/` (ya vienen redactados) y el saldo que muestre tu panel de PlacApi.
 
@@ -119,6 +125,15 @@ Cada consulta real exitosa se guarda cifrada en `.data/informes/` (ignorada por 
 - Se guardan los datos normalizados del vehículo, sin datos del propietario, y el informe se vuelve a armar con el código actual: los cambios de diseño se ven sin pagar de nuevo.
 - La clave de cifrado sale de la llave de PlacApi: sin esa llave los archivos no se pueden leer. Si cambias de llave, los informes guardados dejan de abrirse.
 - Para consultar de nuevo una placa (por ejemplo, para datos actualizados), borra la carpeta `.data/informes` o el archivo de esa placa.
+
+### Validar la respuesta completa (JSON de PlacApi)
+
+Con `SAVE_FULL_RESPONSE=si` en `.env.local`, cada consulta (sandbox o real) guarda además la respuesta completa de PlacApi, tal como llegó, cifrada en `.data/respuestas/`.
+
+- En el informe aparece el botón **Ver JSON completo**, que lleva a `/validar/PLACA`: una tabla campo → valor por cada servicio consultado y el JSON original. Desde ahí se descarga con **Descargar JSON**.
+- Esa página y la descarga exigen sesión y nunca consultan al proveedor ni gastan créditos.
+- La respuesta completa puede incluir datos del propietario y del vehículo (documento, VIN, motor, chasis). No va a la evidencia ni al log; úsala solo para validar con el dueño del vehículo y no compartas el archivo descargado.
+- Solo se guarda si el modo estaba activo al consultar. Para tenerla de una placa ya consultada hay que consultarla de nuevo: borra su informe en `.data/informes` (o la carpeta) y vuelve a consultar, lo que sí gasta créditos.
 
 ### Protección de la página y de los créditos
 

@@ -279,3 +279,10 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
 .qp-steps li.now .qp-mark { border-color: var(--brand); border-top-color: transparent; animation: spin 0.9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .qp-steps li.now .qp-mark { animation: none; border-top-color: var(--brand); } }
 .rp-saved { margin: 0.5rem 0 0; font-size: 0.85rem; background: var(--neutral-bg); border-radius: 8px; padding: 0.4rem 0.7rem; display: inline-block; }
+
+/* Validación de la respuesta completa */
+.val-warn { background: var(--neutral-bg); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+.val-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0.5rem 0 0.75rem; }
+.val-table th, .val-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; word-break: break-word; }
+.val-table td:first-child { width: 42%; }
+.val-pre { background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 8px; overflow: auto; max-height: 30rem; font-size: 0.8rem; }

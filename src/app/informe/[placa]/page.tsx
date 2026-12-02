@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { normalizePlate } from '../../../../../poc/src/plate.ts';
 import { loadConfig } from '../../../modules/config/env.ts';
-import { consultarPlaca, resultadoGuardado, type QueryOutcome } from '../../../modules/queries/query-service.ts';
+import { consultarPlaca, respuestaCompleta, resultadoGuardado, type QueryOutcome } from '../../../modules/queries/query-service.ts';
 import { requireSession } from '../../../modules/security/guard.ts';
 import { Report } from '../../Report.tsx';
 
@@ -30,7 +30,7 @@ export default async function InformePage({ params }: { params: Promise<{ placa:
 
   switch (outcome.kind) {
     case 'ok':
-      return <Report report={outcome.report} />;
+      return <Report report={outcome.report} validarHref={respuestaCompleta(outcome.report.plate, { config: cfg }) ? `/validar/${outcome.report.plate}` : undefined} />;
     case 'not_found':
       return (
         <StateCard tone="neutral" title={`No encontramos un vehículo con la placa ${outcome.plate}`}>

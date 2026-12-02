@@ -45,6 +45,15 @@ export function scanText(text, rules = RULES) {
   return findings;
 }
 
+function gitignored(dir, name) {
+  try {
+    const lines = readFileSync(path.join(dir, '.gitignore'), 'utf8').split(/\r?\n/).map((l) => l.trim());
+    return lines.includes(name) || lines.includes('.env.*') || lines.includes('.env*');
+  } catch {
+    return false;
+  }
+}
+
 export function scanDir(dir) {
   const out = [];
   const walk = (d) => {
@@ -56,6 +65,9 @@ export function scanDir(dir) {
         continue;
       }
       const rel = path.relative(dir, p);
+      // .env.local es el archivo local de Next.js para secretos: se permite solo si
+      // el .gitignore de su carpeta lo excluye (así nunca llega al repositorio).
+      if (name === '.env.local' && gitignored(d, name)) continue;
       if (/^\.env(\..+)?$/.test(name) && name !== '.env.example') {
         out.push({ file: rel, line: 0, rule: 'archivo-env' });
         continue;

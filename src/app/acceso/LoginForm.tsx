@@ -33,7 +33,7 @@ export function LoginForm({ next }: { next: string }) {
         </p>
       ) : (
         <p id="codigo-ayuda" className="muted small">
-          Lo muestra la consola al iniciar con <code>npm run iniciar</code>. Cambia cada vez que reinicias el servidor.
+          Es el APP_ACCESS_CODE de tu .env.local, o el que muestra la consola si arrancaste con <code>npm run iniciar</code>.
         </p>
       )}
     </form>
